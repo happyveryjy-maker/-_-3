@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>화학 반응식 원자모형 학습 프로그램</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #222;
+    }
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      color: #1f4f99;
+      margin-bottom: 10px;
+    }
+    .sub {
+      text-align: center;
+      color: #555;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    select, button {
+      padding: 10px 14px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 1px solid #c9d3e3;
+    }
+    button {
+      background: #2d6cdf;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1f57bb;
+    }
+
+    .equation-title {
+      font-size: 22px;
+      font-weight: bold;
+      margin-top: 12px;
+      color: #1e3a5f;
+    }
+
+    .reaction-formula-box {
+      margin-top: 12px;
+      padding: 16px;
+      background: #eef4ff;
+      border: 1px solid #c7d7f5;
+      border-radius: 12px;
+    }
+
+    .reaction-formula-label {
+      font-size: 15px;
+      color: #35527a;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .reaction-formula-text {
+      font-size: 28px;
+      font-weight: bold;
+      color: #1b2f52;
+      letter-spacing: 0.5px;
+      word-break: keep-all;
+    }
+
+    .live-formula-box {
+      margin-top: 14px;
+      padding: 16px;
+      background: #fffdf3;
+      border: 1px solid #f0d77a;
+      border-radius: 12px;
+    }
+
+    .live-formula-box.correct {
+      background: #e8f5e9;
+      border: 2px solid #81c784;
+    }
+
+    .live-formula-label {
+      font-size: 15px;
+      color: #7a5a00;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .live-formula-box.correct .live-formula-label {
+      color: #1b5e20;
+    }
+
+    .live-formula-text {
+      font-size: 30px;
+      font-weight: 800;
+      color: #5c4300;
+      word-break: keep-all;
+    }
+
+    .live-formula-box.correct .live-formula-text {
+      color: #1b5e20;
+    }
+
+    .equation-zone {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .side-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .operator {
+      font-size: 32px;
+      font-weight: bold;
+      color: #3f5f8a;
+      padding: 0 4px;
+    }
+
+    .molecule-card {
+      min-width: 190px;
+      max-width: 260px;
+      border: 1px solid #d9e2f0;
+      border-radius: 14px;
+      background: #fafcff;
+      padding: 14px;
+      text-align: center;
+    }
+    .molecule-name {
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #234;
+    }
+    .formula-text {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #222;
+    }
+    .count-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .mini-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #2d6cdf;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: #1f57bb;
+    }
+    .coef {
+      min-width: 28px;
+      display: inline-block;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .model-stack {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      min-height: 56px;
+    }
+
+    .molecule-instance {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 6px;
+      border-radius: 10px;
+      background: #eef4ff;
+      border: 1px dashed #b9c9e8;
+    }
+
+    .atom {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+      color: #fff;
+      border: 2px solid rgba(0,0,0,0.15);
+      box-shadow: inset 0 1px 3px rgba(255,255,255,0.3);
+    }
+
+    .H  { background: #9e9e9e; color: #fff; }
+    .O  { background: #e53935; }
+    .N  { background: #1e88e5; }
+    .Cl { background: #43a047; }
+    .Mg { background: #8d6e63; }
+    .C  { background: #212121; }
+    .I  { background: #7e57c2; }
+    .Pb { background: #546e7a; }
+    .Fe { background: #6d4c41; }
+    .Ca { background: #fb8c00; }
+    .Zn { background: #78909c; }
+    .Na { background: #fbc02d; color: #222; }
+    .Ag { background: #b0bec5; color: #222; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 12px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+    }
+    .legend .atom {
+      width: 24px;
+      height: 24px;
+      font-size: 10px;
+    }
+
+    .status {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      line-height: 1.6;
+    }
+    .ok {
+      background: #e8f5e9;
+      color: #1b5e20;
+      border: 1px solid #a5d6a7;
+    }
+    .no {
+      background: #ffebee;
+      color: #b71c1c;
+      border: 1px solid #ef9a9a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      background: white;
+    }
+    th, td {
+      border: 1px solid #d9e2f0;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #eaf2ff;
+    }
+    .match-row {
+      background: #e8f5e9;
+      color: #1b5e20;
+      font-weight: bold;
+    }
+    .mismatch-row {
+      background: #ffebee;
+      color: #b71c1c;
+      font-weight: bold;
+    }
+
+    .note {
+      margin-top: 12px;
+      padding: 14px;
+      background: #fff8e1;
+      border-left: 5px solid #f9a825;
+      border-radius: 8px;
+      line-height: 1.6;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #234;
+    }
+
+    @media (max-width: 900px) {
+      .equation-zone {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .side-group {
+        justify-content: center;
+      }
+      .operator {
+        text-align: center;
+      }
+      .reaction-formula-text,
+      .live-formula-text {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>화학 반응식 원자모형 학습 프로그램</h1>
+    <div class="sub">
+      분자, 화합물, 이온의 개수를 조절하여 반응 전후 원자의 종류와 개수를 같게 만들어 보세요.
+    </div>
+
+    <div class="card">
+      <div class="top-bar">
+        <div>
+          <label for="reactionSelect"><strong>반응 선택:</strong></label>
+          <select id="reactionSelect"></select>
+        </div>
+        <div>
+          <button id="resetBtn">현재 반응 초기화</button>
+        </div>
+      </div>
+
+      <div id="reactionTitle" class="equation-title"></div>
+
+      <div class="reaction-formula-box">
+        <div class="reaction-formula-label">기본 화학 반응식</div>
+        <div id="reactionFormula" class="reaction-formula-text"></div>
+      </div>
+
+      <div id="liveFormulaBox" class="live-formula-box">
+        <div class="live-formula-label">현재 내가 맞추고 있는 반응식</div>
+        <div id="liveFormula" class="live-formula-text"></div>
+      </div>
+
+      <div id="reactionHint" class="note"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">반응식 구성</div>
+      <div id="equationArea" class="equation-zone"></div>
+      <div id="statusBox" class="status no">아직 반응 전후의 원자 수가 같지 않습니다.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">원자 수 비교 표</div>
+      <table id="atomTable"></table>
+    </div>
+
+    <div class="card">
+      <div class="section-title">원자모형 범례</div>
+      <div class="legend">
+        <div class="legend-item"><span class="atom H">H</span> 수소</div>
+        <div class="legend-item"><span class="atom O">O</span> 산소</div>
+        <div class="legend-item"><span class="atom N">N</span> 질소</div>
+        <div class="legend-item"><span class="atom Cl">Cl</span> 염소</div>
+        <div class="legend-item"><span class="atom Mg">Mg</span> 마그네슘</div>
+        <div class="legend-item"><span class="atom C">C</span> 탄소</div>
+        <div class="legend-item"><span class="atom I">I</span> 아이오딘</div>
+        <div class="legend-item"><span class="atom Pb">Pb</span> 납</div>
+        <div class="legend-item"><span class="atom Fe">Fe</span> 철</div>
+        <div class="legend-item"><span class="atom Ca">Ca</span> 칼슘</div>
+        <div class="legend-item"><span class="atom Zn">Zn</span> 아연</div>
+        <div class="legend-item"><span class="atom Na">Na</span> 나트륨</div>
+        <div class="legend-item"><span class="atom Ag">Ag</span> 은</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const baseReactions = [
+      {
+        name: "1. 마그네슘의 연소반응",
+        displayFormula: "Mg + O₂ → MgO",
+        answerFormula: "2Mg + O₂ → 2MgO",
+        hint: "마그네슘 원자 수와 산소 원자 수가 반응 전후에 같아지도록 계수를 조절해 보세요.",
+        reactants: [
+          { formula: "Mg", label: "마그네슘", model: ["Mg"], atoms: { Mg: 1 }, coef: 1 },
+          { formula: "O₂", label: "산소", model: ["O", "O"], atoms: { O: 2 }, coef: 1 }
+        ],
+        products: [
+          { formula: "MgO", label: "산화마그네슘", model: ["Mg", "O"], atoms: { Mg: 1, O: 1 }, coef: 1 }
+        ]
+      },
+      {
+        name: "2. 수증기 생성반응",
+        displayFormula: "H₂ + O₂ → H₂O",
+        answerFormula: "2H₂ + O₂ → 2H₂O",
+        hint: "수소 원자 수와 산소 원자 수가 반응 전후에 같아지도록 맞춰 보세요.",
+        reactants: [
+          { formula: "H₂", label: "수소", model: ["H", "H"], atoms: { H: 2 }, coef: 1 },
+          { formula: "O₂", label: "산소", model: ["O", "O"], atoms: { O: 2 }, coef: 1 }
+        ],
+        products: [
+          { formula: "H₂O", label: "수증기", model: ["H", "H", "O"], atoms: { H: 2, O: 1 }, coef: 1 }
+        ]
+      },
+      {
+        name: "3. 암모니아 생성반응",
+        displayFormula: "N₂ + H₂ → NH₃",
+        answerFormula: "N₂ + 3H₂ → 2NH₃",
+        hint: "질소는 2개씩, 수소는 2개씩 묶여 있습니다. 생성물의 계수를 먼저 생각해 보세요.",
+        reactants: [
+          { formula: "N₂", label: "질소", model: ["N", "N"], atoms: { N: 2 }, coef: 1 },
+          { formula: "H₂", label: "수소", model: ["H", "H"], atoms: { H: 2 }, coef: 1 }
+        ],
+        products: [
+          { formula: "NH₃", label: "암모니아", model: ["N", "H", "H", "H"], atoms: { N: 1, H: 3 }, coef: 1 }
+        ]
+      },
+      {
+        name: "4. 염화수소 생성반응",
+        displayFormula: "Cl₂ + H₂ → HCl",
+        answerFormula: "Cl₂ + H₂ → 2HCl",
+        hint: "염소와 수소는 둘 다 2원자 분자입니다. 생성물의 개수를 조절해 보세요.",
+        reactants: [
+          { formula: "Cl₂", label: "염소", model: ["Cl", "Cl"], atoms: { Cl: 2 }, coef: 1 },
+          { formula: "H₂", label: "수소", model: ["H", "H"], atoms: { H: 2 }, coef: 1 }
+        ],
+        products: [
+          { formula: "HCl", label: "염화수소", model: ["H", "Cl"], atoms: { H: 1, Cl: 1 }, coef: 1 }
+        ]
+      },
+      {
+        name: "5. 이산화탄소 생성반응",
+        displayFormula: "C + O₂ → CO₂",
+        answerFormula: "C + O₂ → CO₂",
+        hint: "탄소 원자 1개와 산소 분자 1개로 만들 수 있는 생성물을 살펴보세요.",
+        reactants: [
+          { formula: "C", label: "탄소", model: ["C"], atoms: { C: 1 }, coef: 1 },
+          { formula: "O₂", label: "산소", model: ["O", "O"], atoms: { O: 2 }, coef: 1 }
+        ],
+        products: [
+          { formula: "CO₂", label: "이산화탄소", model: ["C", "O", "O"], atoms: { C: 1, O: 2 }, coef: 1 }
+        ]
+      },
+      {
+        name: "6. 이산화질소 생성반응",
+        displayFormula: "N₂ + O₂ → NO₂",
+        answerFormula: "N₂ + 2O₂ → 2NO₂",
+        hint: "질소 원자는 2개로 시작합니다. 생성물의 질소 수를 먼저 맞춘 뒤 산소 수를 비교해 보세요.",
+        reactants: [
+          { formula: "N₂", label: "질소", model: ["N", "N"], atoms: { N: 2 }, coef: 1 },
+          { formula: "O₂", label: "산소", model: ["O", "O"], atoms: { O: 2 }, coef: 1 }
+        ],
+        products: [
+          { formula: "NO₂", label: "이산화질소", model: ["N", "O", "O"], atoms: { N: 1, O: 2 }, coef: 1 }
+        ]
+      },
+      {
+        name: "7. 아이오딘화 납 생성반응",
+        displayFormula: "I⁻ + Pb²⁺ → PbI₂",
+        answerFormula: "2I⁻ + Pb²⁺ → PbI₂",
+        hint: "이온식 그대로 생각합니다. 아이오딘 이온은 1개씩, 아이오딘화 납에는 아이오딘이 2개 들어 있습니다.",
+        reactants: [
+          { formula: "I⁻", label: "아이오딘 이온", model: ["I"], atoms: { I: 1 }, coef: 1 },
+          { formula: "Pb²⁺", label: "납 이온", model: ["Pb"], atoms: { Pb: 1 }, coef: 1 }
+        ],
+        products: [
+          { formula: "PbI₂", label: "아이오딘화 납", model: ["Pb", "I", "I"], atoms: { Pb: 1, I: 2 }, coef: 1 }
+        ]
+      },
+      {
+        name: "8. 철의 연소",
+        displayFormula: "Fe + O₂ → Fe₂O₃",
+        answerFormula: "4Fe + 3O₂ → 2Fe₂O₃",
+        hint: "산화철(3)은 Fe₂O₃입니다. 철 원자 2개와 산소 원자 3개가 들어 있는 생성물을 보고 계수를 맞춰 보세요.",
+        reactants: [
+          { formula: "Fe", label: "철", model: ["Fe"], atoms: { Fe: 1 }, coef: 1 },
+          { formula: "O₂", label: "산소", model: ["O", "O"], atoms: { O: 2 }, coef: 1 }
+        ],
+        products: [
+          { formula: "Fe₂O₃", label: "산화철(3)", model: ["Fe", "Fe", "O", "O", "O"], atoms: { Fe: 2, O: 3 }, coef: 1 }
+        ]
+      },
+      {
+        name: "9. 과산화수소 분해반응",
+        displayFormula: "H₂O₂ → H₂O + O₂",
+        answerFormula: "2H₂O₂ → 2H₂O + O₂",
+        hint: "과산화수소가 분해되어 물과 산소가 됩니다. 수소와 산소의 개수를 모두 맞춰 보세요.",
+        reactants: [
+          { formula: "H₂O₂", label: "과산화수소", model: ["H", "H", "O", "O"], atoms: { H: 2, O: 2 }, coef: 1 }
+        ],
+        products: [
+          { formula: "H₂O", label: "물", model: ["H", "H", "O"], atoms: { H: 2, O: 1 }, coef: 1 },
+          { formula: "O₂", label: "산소", model: ["O", "O"], atoms: { O: 2 }, coef: 1 }
+        ]
+      },
+      {
+        name: "10. 탄산칼슘 열분해 반응",
+        displayFormula: "CaCO₃ → CaO + CO₂",
+        answerFormula: "CaCO₃ → CaO + CO₂",
+        hint: "탄산칼슘 1개가 산화칼슘과 이산화탄소로 분해됩니다.",
+        reactants: [
+          { formula: "CaCO₃", label: "탄산칼슘", model: ["Ca", "C", "O", "O", "O"], atoms: { Ca: 1, C: 1, O: 3 }, coef: 1 }
+        ],
+        products: [
+          { formula: "CaO", label: "산화칼슘", model: ["Ca", "O"], atoms: { Ca: 1, O: 1 }, coef: 1 },
+          { formula: "CO₂", label: "이산화탄소", model: ["C", "O", "O"], atoms: { C: 1, O: 2 }, coef: 1 }
+        ]
+      },
+      {
+        name: "11. 묽은 염산과 아연의 반응",
+        displayFormula: "HCl + Zn → H₂ + ZnCl₂",
+        answerFormula: "2HCl + Zn → H₂ + ZnCl₂",
+        hint: "염산 속 수소와 염소의 수를 잘 비교해 보세요.",
+        reactants: [
+          { formula: "HCl", label: "묽은 염산", model: ["H", "Cl"], atoms: { H: 1, Cl: 1 }, coef: 1 },
+          { formula: "Zn", label: "아연", model: ["Zn"], atoms: { Zn: 1 }, coef: 1 }
+        ],
+        products: [
+          { formula: "H₂", label: "수소기체", model: ["H", "H"], atoms: { H: 2 }, coef: 1 },
+          { formula: "ZnCl₂", label: "염화아연", model: ["Zn", "Cl", "Cl"], atoms: { Zn: 1, Cl: 2 }, coef: 1 }
+        ]
+      },
+      {
+        name: "12. 염화나트륨과 질산은의 앙금생성반응",
+        displayFormula: "NaCl + AgNO₃ → NaNO₃ + AgCl",
+        answerFormula: "NaCl + AgNO₃ → NaNO₃ + AgCl",
+        hint: "나트륨, 염소, 은, 질소, 산소의 수를 차례대로 비교해 보세요.",
+        reactants: [
+          { formula: "NaCl", label: "염화나트륨", model: ["Na", "Cl"], atoms: { Na: 1, Cl: 1 }, coef: 1 },
+          { formula: "AgNO₃", label: "질산은", model: ["Ag", "N", "O", "O", "O"], atoms: { Ag: 1, N: 1, O: 3 }, coef: 1 }
+        ],
+        products: [
+          { formula: "NaNO₃", label: "질산나트륨", model: ["Na", "N", "O", "O", "O"], atoms: { Na: 1, N: 1, O: 3 }, coef: 1 },
+          { formula: "AgCl", label: "염화은", model: ["Ag", "Cl"], atoms: { Ag: 1, Cl: 1 }, coef: 1 }
+        ]
+      },
+      {
+        name: "13. 탄산칼슘과 염산의 반응",
+        displayFormula: "CaCO₃ + HCl → CaCl₂ + H₂O + CO₂",
+        answerFormula: "CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂",
+        hint: "염산의 개수를 먼저 조절하면 염소와 수소의 수를 맞추기 쉬워집니다.",
+        reactants: [
+          { formula: "CaCO₃", label: "탄산칼슘", model: ["Ca", "C", "O", "O", "O"], atoms: { Ca: 1, C: 1, O: 3 }, coef: 1 },
+          { formula: "HCl", label: "염산", model: ["H", "Cl"], atoms: { H: 1, Cl: 1 }, coef: 1 }
+        ],
+        products: [
+          { formula: "CaCl₂", label: "염화칼슘", model: ["Ca", "Cl", "Cl"], atoms: { Ca: 1, Cl: 2 }, coef: 1 },
+          { formula: "H₂O", label: "물", model: ["H", "H", "O"], atoms: { H: 2, O: 1 }, coef: 1 },
+          { formula: "CO₂", label: "이산화탄소", model: ["C", "O", "O"], atoms: { C: 1, O: 2 }, coef: 1 }
+        ]
+      }
+    ];
+
+    function deepCopy(data) {
+      return JSON.parse(JSON.stringify(data));
+    }
+
+    let reactions = deepCopy(baseReactions);
+
+    const reactionSelect = document.getElementById("reactionSelect");
+    const reactionTitle = document.getElementById("reactionTitle");
+    const reactionFormula = document.getElementById("reactionFormula");
+    const reactionHint = document.getElementById("reactionHint");
+    const liveFormula = document.getElementById("liveFormula");
+    const liveFormulaBox = document.getElementById("liveFormulaBox");
+    const equationArea = document.getElementById("equationArea");
+    const atomTable = document.getElementById("atomTable");
+    const statusBox = document.getElementById("statusBox");
+    const resetBtn = document.getElementById("resetBtn");
+
+    reactions.forEach((reaction, idx) => {
+      const option = document.createElement("option");
+      option.value = idx;
+      option.textContent = reaction.name;
+      reactionSelect.appendChild(option);
+    });
+
+    function getCurrentReaction() {
+      return reactions[Number(reactionSelect.value)];
+    }
+
+    function getAllElements(reaction) {
+      const set = new Set();
+      [...reaction.reactants, ...reaction.products].forEach(item => {
+        Object.keys(item.atoms).forEach(atom => set.add(atom));
+      });
+      return Array.from(set);
+    }
+
+    function countAtoms(items) {
+      const counts = {};
+      items.forEach(item => {
+        Object.entries(item.atoms).forEach(([atom, num]) => {
+          counts[atom] = (counts[atom] || 0) + num * item.coef;
+        });
+      });
+      return counts;
+    }
+
+    function createAtomHTML(symbol) {
+      return `<span class="atom ${symbol}">${symbol}</span>`;
+    }
+
+    function createMoleculeInstances(item) {
+      let html = "";
+      for (let i = 0; i < item.coef; i++) {
+        html += `<div class="molecule-instance">`;
+        item.model.forEach(atom => {
+          html += createAtomHTML(atom);
+        });
+        html += `</div>`;
+      }
+      return html;
+    }
+
+    function createCard(item, side, index) {
+      return `
+        <div class="molecule-card">
+          <div class="molecule-name">${item.label}</div>
+          <div class="formula-text">${item.formula}</div>
+          <div class="model-stack">${createMoleculeInstances(item)}</div>
+          <div class="count-controls">
+            <button class="mini-btn" onclick="changeCoef('${side}', ${index}, -1)">−</button>
+            <span class="coef">${item.coef}</span>
+            <button class="mini-btn" onclick="changeCoef('${side}', ${index}, 1)">+</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function formatWithCoefficient(item) {
+      return item.coef === 1 ? item.formula : `${item.coef}${item.formula}`;
+    }
+
+    function buildLiveFormula(reaction) {
+      const left = reaction.reactants.map(formatWithCoefficient).join(" + ");
+      const right = reaction.products.map(formatWithCoefficient).join(" + ");
+      return `${left} → ${right}`;
+    }
+
+    function isBalanced(reaction) {
+      const reactantCounts = countAtoms(reaction.reactants);
+      const productCounts = countAtoms(reaction.products);
+      const elements = getAllElements(reaction);
+      return elements.every(el => (reactantCounts[el] || 0) === (productCounts[el] || 0));
+    }
+
+    function renderEquation() {
+      const reaction = getCurrentReaction();
+      reactionTitle.textContent = reaction.name;
+      reactionFormula.textContent = reaction.displayFormula;
+      reactionHint.innerHTML = `<strong>학습 안내:</strong> ${reaction.hint}`;
+      liveFormula.textContent = buildLiveFormula(reaction);
+
+      let html = `<div class="side-group">`;
+      reaction.reactants.forEach((item, idx) => {
+        html += createCard(item, "reactants", idx);
+        if (idx < reaction.reactants.length - 1) {
+          html += `<div class="operator">+</div>`;
+        }
+      });
+      html += `</div>`;
+      html += `<div class="operator">→</div>`;
+      html += `<div class="side-group">`;
+      reaction.products.forEach((item, idx) => {
+        html += createCard(item, "products", idx);
+        if (idx < reaction.products.length - 1) {
+          html += `<div class="operator">+</div>`;
+        }
+      });
+      html += `</div>`;
+
+      equationArea.innerHTML = html;
+      renderAtomTable();
+      renderStatus();
+    }
+
+    function renderAtomTable() {
+      const reaction = getCurrentReaction();
+      const reactantCounts = countAtoms(reaction.reactants);
+      const productCounts = countAtoms(reaction.products);
+      const elements = getAllElements(reaction);
+
+      let html = `
+        <tr>
+          <th>원자 종류</th>
+          <th>반응물 쪽 원자 수</th>
+          <th>생성물 쪽 원자 수</th>
+          <th>일치 여부</th>
+        </tr>
+      `;
+
+      elements.forEach(el => {
+        const r = reactantCounts[el] || 0;
+        const p = productCounts[el] || 0;
+        const same = r === p;
+        html += `
+          <tr class="${same ? 'match-row' : 'mismatch-row'}">
+            <td>${el}</td>
+            <td>${r}</td>
+            <td>${p}</td>
+            <td>${same ? "일치" : "불일치"}</td>
+          </tr>
+        `;
+      });
+
+      atomTable.innerHTML = html;
+    }
+
+    function renderStatus() {
+      const reaction = getCurrentReaction();
+      const balanced = isBalanced(reaction);
+
+      if (balanced) {
+        statusBox.className = "status ok";
+        statusBox.innerHTML = `
+          정답입니다! 반응 전후의 원자 종류와 개수가 모두 같습니다.<br>
+          <strong>완성된 반응식:</strong> ${buildLiveFormula(reaction)}
+        `;
+        liveFormulaBox.classList.add("correct");
+      } else {
+        statusBox.className = "status no";
+        statusBox.innerHTML = `
+          아직 완성되지 않았습니다. 반응물과 생성물의 개수를 조절하여 반응 전후 원자 수를 같게 만들어 보세요.<br>
+          <strong>목표 반응식 예:</strong> ${reaction.answerFormula}
+        `;
+        liveFormulaBox.classList.remove("correct");
+      }
+    }
+
+    function changeCoef(side, index, delta) {
+      const reaction = getCurrentReaction();
+      const target = reaction[side][index];
+      target.coef += delta;
+      if (target.coef < 1) target.coef = 1;
+      renderEquation();
+    }
+
+    function resetCurrentReaction() {
+      const idx = Number(reactionSelect.value);
+      reactions[idx] = deepCopy(baseReactions[idx]);
+      renderEquation();
+    }
+
+    reactionSelect.addEventListener("change", renderEquation);
+    resetBtn.addEventListener("click", resetCurrentReaction);
+
+    window.changeCoef = changeCoef;
+
+    renderEquation();
+  </script>
+</body>
+</html>
